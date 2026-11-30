@@ -1,4 +1,3 @@
-import CategoryCards from "@/components/CategoryCards";
 import Faq from "@/components/Faq";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
@@ -19,7 +18,6 @@ export default function Home() {
         />
         <Navbar />
         <Hero />
-        <CategoryCards />
       </div>
       <HowItWorks />
       <Faq />

@@ -20,7 +20,7 @@ export default function Navbar() {
           aria-label="Main navigation"
           className="flex items-center gap-3 text-[11px] font-medium text-[#102820] sm:gap-8 sm:text-sm"
         >
-          <Link href="#categories" className="transition hover:text-[#148c58]">
+          <Link href="/categories" className="transition hover:text-[#148c58]">
             Categories
           </Link>
           <Link href="#how-it-works" className="hidden transition hover:text-[#148c58] sm:block">

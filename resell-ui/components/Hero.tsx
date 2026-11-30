@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 export default function Hero() {
   return (
@@ -15,17 +16,20 @@ export default function Hero() {
               seconds.
               <svg
                 aria-hidden="true"
-                className="absolute -bottom-2 left-0 h-[16px] w-full overflow-visible"
-                viewBox="0 0 202 16"
+                className="absolute -bottom-2 left-0 h-[15px] w-full overflow-visible"
+                viewBox="0 0 195 15"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
                 preserveAspectRatio="none"
+                shapeRendering="geometricPrecision"
               >
                 <path
-                  d="M5 9C68.3333 1.66667 131 -0.333333 193 3M60 14C106.667 5.33333 152.333 2.33333 197 5"
+                  d="M1.15 8.71 C64.48 1.38 127.15 -0.62 193.15 4.71 C148.48 2.05 102.82 5.05 56.15 13.71"
+                  stroke="#148C58"
                   strokeWidth="2.3"
                   strokeLinecap="round"
-                  stroke="#148C58"
+                  strokeLinejoin="round"
+                  className="animate-draw"
                 />
               </svg>
             </span>
@@ -34,6 +38,30 @@ export default function Hero() {
             Select a category below to get an instant, accurate estimate for
             your used electronics.
           </p>
+          <div className="mt-10">
+            <Link
+              href="/categories"
+              className="group inline-flex items-center justify-center gap-4 whitespace-nowrap rounded-md bg-[#004832] px-6 py-3 text-base font-semibold uppercase leading-[1.66] tracking-[-0.03em] text-white no-underline transition-all duration-500 hover:bg-[#148c58] hover:shadow-[0_12px_28px_rgba(0,72,50,0.22)] lg:!px-[76px] lg:!py-[18px] lg:!text-[16px]"
+            >
+              <span>CHOOSE A CATEGORY</span>
+              <svg
+                className="transform transition-transform duration-300 group-hover:translate-x-[6px]"
+                width="14"
+                height="11"
+                viewBox="0 0 16 13"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M0.699951 6.2002H14.7M9.19995 0.700195L14.7 6.2002L9.19995 11.7002"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Link>
+          </div>
         </div>
 
         <div className="relative mx-auto -my-2 w-full max-w-[610px] md:-my-8">

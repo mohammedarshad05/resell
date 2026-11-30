@@ -59,12 +59,16 @@ function CategoryArtwork({ kind }: { kind: string }) {
   );
 }
 
-export default function CategoryCards() {
+export default function CategoryCards({
+  className = "-mt-12",
+}: {
+  className?: string;
+} = {}) {
   return (
     <section
       id="categories"
       aria-label="Device categories"
-      className="relative z-10 mx-auto -mt-12 max-w-6xl px-5 pb-10 sm:px-10"
+      className={`relative z-10 mx-auto max-w-6xl px-5 pb-10 sm:px-10 ${className}`}
     >
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {categories.map((category) => {

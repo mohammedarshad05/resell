@@ -18,3 +18,24 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
   scroll-behavior: smooth;
 }
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-draw {
+  stroke-dasharray: 335;
+  stroke-dashoffset: 335;
+  will-change: stroke-dashoffset;
+  animation: draw 2.8s cubic-bezier(0.4, 0, 0.2, 1) 0.55s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-draw {
+    stroke-dashoffset: 0;
+    animation: none;
+    will-change: auto;
+  }
+}
