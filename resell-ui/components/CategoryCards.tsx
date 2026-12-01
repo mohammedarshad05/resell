@@ -60,7 +60,7 @@ function CategoryArtwork({ kind }: { kind: string }) {
 }
 
 export default function CategoryCards({
-  className = "-mt-12",
+  className = "",
 }: {
   className?: string;
 } = {}) {
@@ -68,25 +68,27 @@ export default function CategoryCards({
     <section
       id="categories"
       aria-label="Device categories"
-      className={`relative z-10 pb-10 ${className}`}
+      className={`relative z-10 py-12 lg:py-20 ${className}`.trim()}
     >
       <div className="lg:container mx-auto px-4">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           {categories.map((category) => {
-            const className = `relative min-h-[132px] rounded-2xl border bg-white p-3 text-left shadow-[0_8px_20px_rgba(28,66,47,0.08)] transition sm:min-h-[148px] sm:p-4 ${
+            const className = `relative min-h-[132px] rounded-2xl border border-transparent bg-white p-3 text-left transition-colors duration-300 ease-out focus-visible:outline-none sm:min-h-[148px] sm:p-4 ${
               category.available
-                ? "border-[#36ad74] hover:-translate-y-1 hover:shadow-[0_12px_24px_rgba(28,66,47,0.13)]"
-                : "border-transparent"
+                ? "group hover:border-[#36ad74] focus-visible:border-[#36ad74]"
+                : ""
             }`;
             const content = (
               <>
                 <div className="flex h-[76px] items-center justify-center sm:h-[88px]">
                   <CategoryArtwork kind={category.kind} />
                 </div>
-                <div className="mt-1 flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#273b31]">{category.name}</span>
+                <div className="mt-1 flex h-7 items-center justify-between">
+                  <span className="text-sm font-semibold text-[#273b31] transition-colors duration-300 ease-out group-hover:text-[#004832]">
+                    {category.name}
+                  </span>
                   {category.available && (
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#004832] text-white">
+                    <span className="flex h-7 w-7 -translate-x-1.5 scale-95 items-center justify-center rounded-full bg-[#004832] text-white opacity-0 transition-[opacity,transform] duration-300 ease-out group-hover:translate-x-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:transition-none">
                       <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
                         <path d="M4 10h11m0 0-4-4m4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
