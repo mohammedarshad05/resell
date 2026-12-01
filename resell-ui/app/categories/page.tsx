@@ -10,8 +10,9 @@ export const metadata = {
 
 export default function CategoriesPage() {
   return (
-    <main className="min-h-screen overflow-hidden bg-[#f6f8f4] text-[#102820] flex flex-col justify-between">
-      <div className="relative isolate overflow-hidden bg-[linear-gradient(115deg,#f8fbf7_0%,#e6f5eb_68%,#c9ead7_100%)] pb-20">
+    <main className="min-h-screen overflow-x-clip bg-[#f6f8f4] text-[#102820] flex flex-col">
+      <Navbar />
+      <div className="relative isolate flex-1 overflow-hidden bg-[linear-gradient(115deg,#f8fbf7_0%,#e6f5eb_68%,#c9ead7_100%)] pt-[78px]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -left-48 top-40 h-[28rem] w-[28rem] rounded-full bg-[#d4efdf]/80 blur-3xl"
@@ -21,9 +22,7 @@ export default function CategoriesPage() {
           className="pointer-events-none absolute -right-52 top-8 h-[42rem] w-[42rem] rounded-full bg-[#b7e2ca]/65 blur-3xl"
         />
 
-        <Navbar />
-
-        <section className="pt-14 pb-8 sm:pt-20 sm:pb-12">
+        <section className="py-12 lg:py-20">
           <div className="lg:container mx-auto px-4">
             <div className="mx-auto max-w-3xl text-center">
               <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#c9f0d9] px-3 py-1.5 text-[11px] font-semibold text-[#075c3a] sm:text-xs">
@@ -40,7 +39,7 @@ export default function CategoriesPage() {
           </div>
         </section>
 
-        <CategoryCards className="mt-4 sm:mt-6" />
+        <CategoryCards />
       </div>
 
       <Footer />

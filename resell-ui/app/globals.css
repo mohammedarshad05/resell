@@ -12,6 +12,11 @@
   --font-mono: var(--font-geist-mono);
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -29,7 +34,7 @@ body {
   stroke-dasharray: 335;
   stroke-dashoffset: 335;
   will-change: stroke-dashoffset;
-  animation: draw 2.8s cubic-bezier(0.4, 0, 0.2, 1) 0.55s forwards;
+  animation: draw 1.8s cubic-bezier(0.4, 0, 0.2, 1) 0.35s forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
