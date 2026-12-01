@@ -2,9 +2,9 @@ import Link from "next/link";
 
 export default function Navbar() {
   return (
-    <header className="relative z-20 pt-5">
+    <header className="pointer-events-none sticky top-0 z-50 -mb-[78px] pt-5">
       <div className="lg:container mx-auto px-4">
-        <div className="flex h-[58px] items-center justify-between rounded-full bg-white px-5 shadow-[0_8px_28px_rgba(16,40,32,0.08)] sm:px-7">
+        <div className="pointer-events-auto flex h-[58px] items-center justify-between rounded-full border border-[#102820]/[0.06] bg-white/90 px-5 shadow-[0_8px_28px_rgba(16,40,32,0.08)] backdrop-blur-md sm:px-7">
           <Link
             href="/"
             aria-label="Resell home"
@@ -24,7 +24,7 @@ export default function Navbar() {
             <Link href="/categories" className="transition hover:text-[#148c58]">
               Categories
             </Link>
-            <Link href="#how-it-works" className="hidden transition hover:text-[#148c58] sm:block">
+            <Link href="/#how-it-works" className="hidden transition hover:text-[#148c58] sm:block">
               How It Works
             </Link>
             <span
