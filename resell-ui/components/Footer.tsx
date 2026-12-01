@@ -2,9 +2,9 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="bg-[#dcefe3] pb-3 pt-1 sm:pb-8">
+    <footer className="bg-[linear-gradient(110deg,#10251f_0%,#003d2e_100%)] pb-3 pt-1 sm:pb-8">
       <div className="lg:container mx-auto px-4">
-        <div className="rounded-[22px] bg-[linear-gradient(110deg,#10251f_0%,#003d2e_100%)] px-7 py-8 text-white sm:px-10 sm:py-10">
+        <div className="bg-[linear-gradient(110deg,#10251f_0%,#003d2e_100%)] px-7 py-8 text-white sm:px-10 sm:py-10">
           <div className="grid gap-8 sm:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div>
               <Link href="/" className="inline-flex items-center gap-2 text-xl font-bold tracking-tight">
