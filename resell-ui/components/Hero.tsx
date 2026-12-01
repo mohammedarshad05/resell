@@ -4,7 +4,7 @@ import Link from "next/link";
 export default function Hero() {
   return (
     <section className="relative">
-      <div className="mx-auto grid max-w-6xl items-center gap-2 px-6 pb-20 pt-10 sm:px-10 sm:pt-14 md:grid-cols-[1.05fr_0.95fr] md:pb-24 md:pt-12">
+      <div className="lg:container mx-auto px-4 grid items-center gap-2 pb-20 pt-10 sm:pt-14 md:grid-cols-[1.05fr_0.95fr] md:pb-24 md:pt-12">
         <div className="relative z-10 max-w-xl">
           <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#c9f0d9] px-3 py-1.5 text-[11px] font-semibold text-[#075c3a] sm:text-xs">
             <span aria-hidden="true" className="text-[#148c58]">↗</span>
@@ -66,7 +66,7 @@ export default function Hero() {
 
         <div className="relative mx-auto -my-2 w-full max-w-[610px] md:-my-8">
           <Image
-            src="/images/hero-image.png"
+            src="/images/iphone.png"
             alt="Smartphones with an instant resale estimate"
             width={888}
             height={599}
