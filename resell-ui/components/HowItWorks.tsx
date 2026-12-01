@@ -47,7 +47,7 @@ function StepIcon({ kind }: { kind: string }) {
 
 export default function HowItWorks() {
   return (
-    <section id="how-it-works" className="bg-[#f7f8f5] py-16 sm:py-20">
+    <section id="how-it-works" className="bg-[#f7f8f5] py-12 lg:py-20">
       <div className="lg:container mx-auto px-4">
         <div className="text-center">
           <h2 className="inline-flex items-center gap-2 text-2xl font-bold tracking-tight text-[#102820] sm:text-3xl">
