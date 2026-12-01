@@ -20,7 +20,7 @@ export default function Faq() {
   return (
     <section
       id="faq"
-      className="bg-[linear-gradient(110deg,#eef8f0_0%,#dcefe3_100%)] py-14 sm:py-16"
+      className="bg-[linear-gradient(110deg,#eef8f0_0%,#dcefe3_100%)] py-12 lg:py-20"
     >
       <div className="lg:container mx-auto px-4">
         <div className="grid gap-8 rounded-[22px] bg-white/90 p-6 shadow-[0_12px_32px_rgba(26,65,46,0.04)] sm:p-8 md:grid-cols-[0.85fr_1.5fr] md:gap-12 md:p-10">
