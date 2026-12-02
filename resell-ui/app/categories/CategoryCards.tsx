@@ -75,7 +75,7 @@ export default function CategoryCards({
           {categories.map((category) => {
             const className = `relative min-h-[132px] rounded-2xl border border-transparent bg-white p-3 text-left transition-colors duration-300 ease-out focus-visible:outline-none sm:min-h-[148px] sm:p-4 ${
               category.available
-                ? "group hover:border-[#36ad74] focus-visible:border-[#36ad74]"
+                ? "hover:border-[#36ad74] focus-visible:border-[#36ad74]"
                 : ""
             }`;
             const content = (
@@ -84,11 +84,11 @@ export default function CategoryCards({
                   <CategoryArtwork kind={category.kind} />
                 </div>
                 <div className="mt-1 flex h-7 items-center justify-between">
-                  <span className="text-sm font-semibold text-[#273b31] transition-colors duration-300 ease-out group-hover:text-[#004832]">
+                  <span className="text-sm font-semibold text-[#273b31]">
                     {category.name}
                   </span>
                   {category.available && (
-                    <span className="flex h-7 w-7 -translate-x-1.5 scale-95 items-center justify-center rounded-full bg-[#004832] text-white opacity-0 transition-[opacity,transform] duration-300 ease-out group-hover:translate-x-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:transition-none">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#004832] text-white">
                       <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
                         <path d="M4 10h11m0 0-4-4m4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>

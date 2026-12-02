@@ -1,20 +1,11 @@
-"use client";
-
-import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { animateHeroImage } from "./script";
 
 export default function Hero() {
-  const imageRef = useRef<HTMLImageElement>(null);
-
-  useEffect(() => {
-    return animateHeroImage(imageRef.current);
-  }, []);
   return (
     <section className="relative py-12 lg:py-20">
       <div className="lg:container mx-auto px-4">
-        <div className="grid items-center gap-2 md:grid-cols-[1.05fr_0.95fr]">
+        <div className="grid items-center gap-4 md:grid-cols-[1.05fr_0.95fr]">
           <div className="relative z-10 max-w-xl">
             <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#c9f0d9] px-3 py-1.5 text-[11px] font-semibold text-[#075c3a] sm:text-xs">
               <span aria-hidden="true" className="text-[#148c58]">↗</span>
@@ -74,10 +65,9 @@ export default function Hero() {
             </div>
           </div>
 
-          <div className="relative mx-auto  w-full max-w-153">
+          <div className="relative mx-auto w-full max-w-153">
             <Image
-              ref={imageRef}
-              src="/images/iphone.png"
+              src="/images/hero-image.png"
               alt="Smartphones with an instant resale estimate"
               width={888}
               height={599}
@@ -85,6 +75,65 @@ export default function Hero() {
               priority
               className="h-auto w-full drop-shadow-[0_20px_28px_rgba(0,68,43,0.12)]"
             />
+
+            {/* Connector line from green dot to Instant Estimate card */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 888 599"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              shapeRendering="geometricPrecision"
+              className="pointer-events-none absolute inset-0 z-10 h-full w-full overflow-visible"
+            >
+              <path
+                d="M 480 383 L 568 162 Q 575 145 593 145 L 690 145"
+                pathLength={1}
+                stroke="#148C58"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="animate-callout-line"
+              />
+            </svg>
+
+            {/* 20px 60%-opacity green dot with light-green circle border */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-[54%] top-[64%] z-20 -translate-x-1/2 -translate-y-1/2"
+            >
+              <span className="animate-dot-pulse absolute inset-0 rounded-full border border-[#86efac]/70" />
+              <span className="animate-dot-in relative flex h-[20px] w-[20px] items-center justify-center rounded-full border-2 border-[#86efac] bg-[#148c58]/60 shadow-[0_0_14px_rgba(20,140,88,0.45)]">
+                <span className="h-2 w-2 rounded-full bg-[#d1fae5]" />
+              </span>
+            </span>
+
+            {/* Floating Instant Estimate card */}
+            <div className="animate-estimate-card absolute right-0 top-[12%] z-20 flex items-center gap-2.5 rounded-2xl border border-[#ccebd7] bg-[#f4fbf6]/95 px-3 py-2 shadow-[0_14px_30px_rgba(0,68,43,0.14)] backdrop-blur-sm sm:-right-5 sm:top-[14%] sm:gap-3.5 sm:px-4 sm:py-3 lg:-right-8">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#cbeed8] text-[#148c58] sm:h-11 sm:w-11">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  className="h-4 w-4 sm:h-5 sm:w-5"
+                >
+                  <path
+                    d="M4 16L10 10L13.5 13.5L20 7M14.5 7H20V12.5"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+              <div>
+                <p className="text-[10px] font-medium leading-tight text-[#1e352b] sm:text-xs">
+                  Instant Estimate
+                </p>
+                <p className="mt-0.5 text-sm font-bold leading-none tracking-tight text-[#0f241c] sm:text-xl">
+                  ₹32,000
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
