@@ -108,7 +108,7 @@ export default function CategoryCards({
             );
 
             return category.available ? (
-              <Link key={category.name} href="#how-it-works" className={className}>
+              <Link key={category.name} href="/phones" className={className}>
                 {content}
               </Link>
             ) : (
