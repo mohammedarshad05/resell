@@ -18,9 +18,6 @@ export default function PhoneModelSection({
 }: PhoneModelSectionProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeSeries, setActiveSeries] = useState("All models");
-  const [selectedModelId, setSelectedModelId] = useState(
-    catalog.models[0]?.id ?? "",
-  );
 
   const seriesTabs = useMemo(
     () => ["All models", ...catalog.seriesTabs],
@@ -151,51 +148,25 @@ export default function PhoneModelSection({
         {/* Model Cards Grid */}
         {filteredModels.length > 0 ? (
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {filteredModels.map((model) => {
-              const isSelected = selectedModelId === model.id;
-              return (
-                <button
-                  key={model.id}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => setSelectedModelId(model.id)}
-                  className={`relative flex cursor-pointer flex-col items-center rounded-2xl border px-5 py-6 text-center transition-colors duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#148c58]/40 ${
-                    isSelected
-                      ? "border-[#148c58] bg-[#f4fbf6]"
-                      : "border-[#e6ece8] bg-white hover:border-[#36ad74]"
-                  }`}
-                >
-                  {isSelected && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-[#148c58] text-white"
-                    >
-                      <svg viewBox="0 0 16 16" fill="none" className="h-3 w-3">
-                        <path
-                          d="m3.5 8.2 3 3 6-6"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </span>
-                  )}
+            {filteredModels.map((model) => (
+              <Link
+                key={model.id}
+                href={`/phones/${brandId}/${model.id}`}
+                className="group relative flex flex-col items-center rounded-2xl border border-[#e6ece8] bg-white px-5 py-6 text-center transition-colors duration-300 ease-out hover:border-[#36ad74] focus-visible:border-[#36ad74] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#148c58]/40"
+              >
+                <div className="flex h-28 items-center justify-center">
+                  <PhoneModelPlaceholder variant={model.variant} brandId={brandId} />
+                </div>
 
-                  <div className="flex h-28 items-center justify-center">
-                    <PhoneModelPlaceholder variant={model.variant} brandId={brandId} />
-                  </div>
+                <h2 className="mt-3 text-sm font-bold text-[#102820] sm:text-[15px]">
+                  {model.name}
+                </h2>
 
-                  <h2 className="mt-3 text-sm font-bold text-[#102820] sm:text-[15px]">
-                    {model.name}
-                  </h2>
-
-                  <span className="mt-2 inline-flex items-center rounded-md bg-[#f1f5f3] px-2.5 py-1 text-[11px] font-medium text-[#52665b]">
-                    {model.specs}
-                  </span>
-                </button>
-              );
-            })}
+                <span className="mt-2 inline-flex items-center rounded-md bg-[#f1f5f3] px-2.5 py-1 text-[11px] font-medium text-[#52665b]">
+                  {model.specs}
+                </span>
+              </Link>
+            ))}
           </div>
         ) : (
           <div className="mt-6 rounded-2xl border border-[#e3eae5] bg-white/85 px-6 py-10 text-center text-sm text-[#425b50]">

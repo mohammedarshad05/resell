@@ -71,9 +71,11 @@ const FINISH_THEMES: Record<PhoneFinishVariant, FinishTheme> = {
 export default function PhoneModelPlaceholder({
   variant,
   brandId,
+  className = "h-24 w-28",
 }: {
   variant: PhoneFinishVariant;
   brandId: string;
+  className?: string;
 }) {
   const uid = useId().replace(/:/g, "");
   const theme = FINISH_THEMES[variant];
@@ -86,7 +88,7 @@ export default function PhoneModelPlaceholder({
       viewBox="0 0 120 112"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className="h-24 w-28"
+      className={className}
     >
       <defs>
         <linearGradient id={screenGradId} x1="58" y1="12" x2="108" y2="102" gradientUnits="userSpaceOnUse">
