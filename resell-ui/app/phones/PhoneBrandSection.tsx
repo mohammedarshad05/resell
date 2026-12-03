@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PHONE_BRANDS } from "./brands";
 import { initPhoneSignalAnimation } from "./script";
@@ -50,6 +51,7 @@ const TRUST_ITEMS = [
 ];
 
 export default function PhoneBrandSection() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedBrandId, setSelectedBrandId] = useState("apple");
 
@@ -79,6 +81,7 @@ export default function PhoneBrandSection() {
   const handleSelectBrand = (brandId: string) => {
     setSelectedBrandId(brandId);
     burstRef.current();
+    router.push(`/phones/${brandId}`);
   };
 
   const handleChooseOther = () => {
