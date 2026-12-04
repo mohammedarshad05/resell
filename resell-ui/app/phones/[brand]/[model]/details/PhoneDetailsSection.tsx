@@ -3,6 +3,8 @@
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import AuthModal from "@/components/AuthModal";
+import { saveAuthPhone, useAuthPhone } from "@/lib/auth";
 import type { PhoneModelItem, PhoneVariant } from "../../../models";
 import { initPhoneSignalAnimation } from "../../../script";
 import PhoneModelPlaceholder from "../../PhoneModelPlaceholder";
@@ -217,6 +219,8 @@ export default function PhoneDetailsSection({
   const [hasBoxAndCharger, setHasBoxAndCharger] = useState<boolean | null>(null);
   const [hasBill, setHasBill] = useState<boolean | null>(null);
   const [showExactEstimate, setShowExactEstimate] = useState(false);
+  const authPhone = useAuthPhone();
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [toastState, setToastState] = useState<{ open: boolean; key: number }>({
     open: false,
     key: 0,
@@ -294,11 +298,28 @@ export default function PhoneDetailsSection({
       return;
     }
     setToastState((prev) => ({ ...prev, open: false }));
+
+    if (!authPhone) {
+      setIsAuthModalOpen(true);
+      return;
+    }
+
+    setShowExactEstimate(true);
+  };
+
+  const handleAuthSuccess = (phoneNumber: string) => {
+    saveAuthPhone(phoneNumber);
+    setIsAuthModalOpen(false);
     setShowExactEstimate(true);
   };
 
   return (
     <section className="relative py-12 lg:py-20">
+      <AuthModal
+        open={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        onSuccess={handleAuthSuccess}
+      />
       <AnimatePresence mode="wait">
         {toastState.open && missingQuestions.length > 0 && (
           <motion.div
@@ -608,7 +629,7 @@ export default function PhoneDetailsSection({
                 </button>
               </div>
 
-              {showExactEstimate && exactEstimate !== null && (
+              {showExactEstimate && authPhone && exactEstimate !== null && (
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#8fdab3] bg-[#f4fbf6] px-5 py-4">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-[#075c3a]">
