@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { PhoneModelItem } from "../../models";
 import PhoneModelPlaceholder from "../PhoneModelPlaceholder";
@@ -33,8 +34,8 @@ export default function PhoneVariantSection({
   brandName,
   model,
 }: PhoneVariantSectionProps) {
+  const router = useRouter();
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
-  const [exactValueRequested, setExactValueRequested] = useState(false);
 
   const selectedVariant =
     model.variants.find((item) => item.id === selectedVariantId) ?? null;
@@ -46,7 +47,11 @@ export default function PhoneVariantSection({
 
   const handleSelectVariant = (variantId: string) => {
     setSelectedVariantId(variantId);
-    setExactValueRequested(false);
+  };
+
+  const handleGetExactValue = () => {
+    if (!selectedVariant) return;
+    router.push(`/phones/${brandId}/${model.id}/details?variant=${selectedVariant.id}`);
   };
 
   return (
@@ -187,7 +192,7 @@ export default function PhoneVariantSection({
                 <button
                   type="button"
                   disabled={!selectedVariant}
-                  onClick={() => setExactValueRequested(true)}
+                  onClick={handleGetExactValue}
                   className={`group inline-flex items-center justify-center gap-3 rounded-xl px-7 py-3.5 text-sm font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#148c58]/40 sm:text-base ${
                     selectedVariant
                       ? "cursor-pointer bg-[#004832] text-white shadow-[0_10px_24px_rgba(0,72,50,0.18)] hover:bg-[#148c58]"
@@ -213,16 +218,6 @@ export default function PhoneVariantSection({
                   </svg>
                 </button>
               </div>
-
-              {exactValueRequested && selectedVariant && (
-                <div className="mt-4 rounded-xl border border-[#c9f0d9] bg-[#f4fbf6] px-4 py-3 text-xs text-[#183329]">
-                  Selected <span className="font-semibold">{titleWithVariant}</span> with base market value up to{" "}
-                  <span className="font-semibold text-[#148c58]">
-                    ₹{selectedVariant.resaleValue.toLocaleString("en-IN")}
-                  </span>
-                  . Condition assessment (Step 4) is ready to be connected next.
-                </div>
-              )}
             </div>
           </div>
         </div>

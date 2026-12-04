@@ -1,12 +1,29 @@
 /**
- * Animates the 3 green signal lines above the phone in `man.png` and
- * the floating "A smarter way to know your device's worth" badge.
+ * Animates the 3 green signal lines above a phone illustration and
+ * an optional floating badge element.
  *
  * @param {(SVGPathElement | null)[]} sparkPaths
  * @param {HTMLElement | null} badgeElement
+ * @param {{
+ *   baseStrokeWidth?: number;
+ *   burstStrokeWidth?: number;
+ *   pulseStrokeWidth?: number;
+ *   animateBadgeEntrance?: boolean;
+ * }} [options]
  * @returns {{ triggerBurst: () => void; cleanup: () => void }}
  */
-export function initPhoneSignalAnimation(sparkPaths, badgeElement) {
+export function initPhoneSignalAnimation(
+  sparkPaths,
+  badgeElement,
+  options = {},
+) {
+  const {
+    baseStrokeWidth = 7.5,
+    burstStrokeWidth = 10,
+    pulseStrokeWidth = 11,
+    animateBadgeEntrance = true,
+  } = options;
+
   const validPaths = sparkPaths.filter(
     /** @returns {path is SVGPathElement} */ (path) => Boolean(path),
   );
@@ -38,9 +55,9 @@ export function initPhoneSignalAnimation(sparkPaths, badgeElement) {
       path.style.strokeDasharray = "1.05";
       const anim = path.animate(
         [
-          { strokeDashoffset: 1.05, opacity: 0, strokeWidth: "10" },
+          { strokeDashoffset: 1.05, opacity: 0, strokeWidth: String(burstStrokeWidth) },
           { opacity: 1, offset: 0.25 },
-          { strokeDashoffset: 0, opacity: 1, strokeWidth: "7.5" },
+          { strokeDashoffset: 0, opacity: 1, strokeWidth: String(baseStrokeWidth) },
         ],
         {
           duration: 520,
@@ -57,9 +74,9 @@ export function initPhoneSignalAnimation(sparkPaths, badgeElement) {
     validPaths.forEach((path, index) => {
       const anim = path.animate(
         [
-          { opacity: 1, strokeWidth: "7.5" },
-          { opacity: 0.35, strokeWidth: "11" },
-          { opacity: 1, strokeWidth: "7.5" },
+          { opacity: 1, strokeWidth: String(baseStrokeWidth) },
+          { opacity: 0.35, strokeWidth: String(pulseStrokeWidth) },
+          { opacity: 1, strokeWidth: String(baseStrokeWidth) },
         ],
         {
           duration: 950,
@@ -74,8 +91,8 @@ export function initPhoneSignalAnimation(sparkPaths, badgeElement) {
   // Initial staggered reveal of the 3 green signal lines
   playSparkDraw(250);
 
-  // Subtle entrance + gentle continuous float for the right-side badge
-  if (badgeElement) {
+  // Subtle entrance for the floating badge when requested
+  if (badgeElement && animateBadgeEntrance) {
     const enterAnim = badgeElement.animate(
       [
         { opacity: 0, transform: "translate3d(0, 12px, 0) scale(0.94)" },
