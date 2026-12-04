@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import type { PhoneModelItem, PhoneVariant } from "../../../models";
@@ -216,6 +217,10 @@ export default function PhoneDetailsSection({
   const [hasBoxAndCharger, setHasBoxAndCharger] = useState<boolean | null>(null);
   const [hasBill, setHasBill] = useState<boolean | null>(null);
   const [showExactEstimate, setShowExactEstimate] = useState(false);
+  const [toastState, setToastState] = useState<{ open: boolean; key: number }>({
+    open: false,
+    key: 0,
+  });
 
   const sparkRef1 = useRef<SVGPathElement>(null);
   const sparkRef2 = useRef<SVGPathElement>(null);
@@ -243,13 +248,25 @@ export default function PhoneDetailsSection({
   const selectedBattery =
     BATTERY_OPTIONS.find((item) => item.id === batteryId) ?? null;
 
-  const answeredCount = [
-    screenId !== null,
-    batteryId !== null,
-    hasBoxAndCharger !== null,
-    hasBill !== null,
-  ].filter(Boolean).length;
-  const allAnswered = answeredCount === 4;
+  const missingQuestions = useMemo(() => {
+    const missing: string[] = [];
+    if (screenId === null) missing.push("Screen");
+    if (batteryId === null) missing.push("Battery");
+    if (hasBoxAndCharger === null) missing.push("Box & Charger");
+    if (hasBill === null) missing.push("Bill");
+    return missing;
+  }, [batteryId, hasBill, hasBoxAndCharger, screenId]);
+
+  const answeredCount = 4 - missingQuestions.length;
+  const allAnswered = missingQuestions.length === 0;
+
+  useEffect(() => {
+    if (!toastState.open) return;
+    const timer = window.setTimeout(() => {
+      setToastState((prev) => ({ ...prev, open: false }));
+    }, 4200);
+    return () => window.clearTimeout(timer);
+  }, [toastState.open, toastState.key]);
 
   const exactEstimate = useMemo(() => {
     if (!selectedScreen || !selectedBattery || hasBoxAndCharger === null || hasBill === null) {
@@ -267,11 +284,82 @@ export default function PhoneDetailsSection({
   const handleAnswerChange = (updater: () => void) => {
     updater();
     setShowExactEstimate(false);
+    setToastState((prev) => (prev.open ? { ...prev, open: false } : prev));
     burstRef.current();
+  };
+
+  const handleContinue = () => {
+    if (!allAnswered) {
+      setToastState((prev) => ({ open: true, key: prev.key + 1 }));
+      return;
+    }
+    setToastState((prev) => ({ ...prev, open: false }));
+    setShowExactEstimate(true);
   };
 
   return (
     <section className="relative py-12 lg:py-20">
+      <AnimatePresence mode="wait">
+        {toastState.open && missingQuestions.length > 0 && (
+          <motion.div
+            key={toastState.key}
+            role="alert"
+            aria-live="assertive"
+            initial={{ x: 120, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{
+              x: 120,
+              opacity: 0,
+              transition: { duration: 0.25, ease: "easeIn" },
+            }}
+            transition={{ type: "spring", duration: 0.5, bounce: 0.12 }}
+            className="fixed right-4 top-24 z-50 w-[calc(100%-2rem)] max-w-sm overflow-hidden rounded-2xl border border-[#fecaca] bg-white/95 shadow-[0_18px_40px_rgba(16,40,32,0.16)] backdrop-blur-md sm:right-6"
+          >
+            <div className="flex items-start gap-3 p-4">
+              <span
+                aria-hidden="true"
+                className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#fee2e2] text-[#dc2626]"
+              >
+                <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                  <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.8" />
+                  <path d="M10 6.5v4.2M10 13.5h.01" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+                </svg>
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold text-[#102820]">
+                  Please answer all questions
+                </p>
+                <p className="mt-0.5 text-xs leading-5 text-[#4b6156]">
+                  {missingQuestions.length === 1
+                    ? `You still need to answer: ${missingQuestions[0]}.`
+                    : `${missingQuestions.length} remaining: ${missingQuestions.join(", ")}.`}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Dismiss notification"
+                onClick={() => setToastState((prev) => ({ ...prev, open: false }))}
+                className="cursor-pointer rounded-lg p-1 text-[#6d8176] transition-colors hover:bg-[#f4f7f5] hover:text-[#102820]"
+              >
+                <svg viewBox="0 0 16 16" fill="none" className="h-3.5 w-3.5">
+                  <path
+                    d="m4 4 8 8m0-8-8 8"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div className="h-1 w-full bg-[#fee2e2]">
+              <div
+                key={toastState.key}
+                className="animate-toast-timer h-full w-full bg-[#ef4444]"
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <div className="lg:container mx-auto px-4">
         {/* Breadcrumb */}
         <nav
@@ -499,20 +587,15 @@ export default function PhoneDetailsSection({
 
                 <button
                   type="button"
-                  disabled={!allAnswered}
-                  onClick={() => setShowExactEstimate(true)}
-                  className={`group inline-flex items-center justify-center gap-3 rounded-xl px-7 py-3 text-sm font-semibold transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#148c58]/40 ${allAnswered
-                    ? "cursor-pointer bg-[#004832] text-white hover:bg-[#148c58]"
-                    : "cursor-not-allowed bg-[#dce5df] text-[#7c8e84]"
-                    }`}
+                  onClick={handleContinue}
+                  className="group inline-flex cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#004832] px-7 py-3 text-sm font-semibold text-white transition-colors duration-300 hover:bg-[#148c58] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#148c58]/40"
                 >
                   <span>Continue</span>
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 16 13"
                     fill="none"
-                    className={`h-3.5 w-3.5 transition-transform duration-300 ${allAnswered ? "group-hover:translate-x-1" : ""
-                      }`}
+                    className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
                   >
                     <path
                       d="M0.7 6.2H14.7M9.2 0.7L14.7 6.2L9.2 11.7"

@@ -111,6 +111,21 @@ body {
   animation: card-reveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 1.55s forwards;
 }
 
+@keyframes toast-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.animate-toast-timer {
+  transform-origin: left center;
+  will-change: transform;
+  animation: toast-countdown 4.2s linear forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-draw,
   .animate-callout-line {
@@ -124,6 +139,11 @@ body {
   .animate-estimate-card {
     opacity: 1;
     transform: none;
+    animation: none;
+    will-change: auto;
+  }
+
+  .animate-toast-timer {
     animation: none;
     will-change: auto;
   }
