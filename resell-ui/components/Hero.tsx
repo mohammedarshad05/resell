@@ -130,7 +130,7 @@ export default function Hero() {
                   Instant Estimate
                 </p>
                 <p className="mt-0.5 text-sm font-bold leading-none tracking-tight text-[#0f241c] sm:text-xl">
-                  ₹32,000
+                  ₹xx,xxx
                 </p>
               </div>
             </div>
