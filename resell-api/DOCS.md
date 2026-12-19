@@ -85,14 +85,35 @@ Each entity has a matching repository for reusable database queries:
 
 ---
 
-## Next Step (Your Turn to Learn & Build!)
+## Step 5: CSV Import, `imageUrl` Mapping & 1 Lakh+ DBAL Scale Generator (`src/Command/GenerateScaleDataCommand.php`)
 
-We intentionally stopped **before** generating **1 Lakh+ rows** so you can build and learn that part hands-on:
+To simulate production e-commerce scale cleanly on Neon PostgreSQL without slow ORM hydration:
 
-1. **Test the current APIs locally** (`php -S 127.0.0.1:8000 -t public`) and connect `resell-ui` to them.
-2. **Build a Bulk Data Generator (`app:generate-scale-data`)**:
-   - Use raw DBAL multi-row `INSERT` batches (1,000 rows per query) instead of Doctrine `persist()`/`flush()` to insert 100,000+ rows in seconds.
-3. **Measure & Optimize at Scale**:
-   - Run `EXPLAIN ANALYZE` on Neon before and after adding indexes.
-   - Implement **cursor pagination** (`WHERE id > :cursor ORDER BY id ASC LIMIT 20`) instead of slow `OFFSET` pagination.
-   - Enable PostgreSQL `pg_trgm` (`CREATE EXTENSION pg_trgm`) + GIN index for fast typo-tolerant search across lakhs of rows.
+1. **Dataset (`src/Data/smartphones.csv`)**: 997 real Indian smartphones (brand, model, launch price in INR, `price_category`, `has_5G`, `ram`, `memory`).
+2. **Command (`php bin/console app:generate-scale-data`)**:
+   - Uses raw **Doctrine DBAL (`Connection`)** instead of ORM `persist()`/`flush()`, skipping PHP entity object creation for 100,000+ rows.
+   - Normalizes CSV brand quirks (`samaung` → `samsung`, `red` → `redmagic`, `Xiaomi Redmi ...` → `redmi`) and ensures all brands exist under the `phones` category.
+   - Batch-backfills `image_url` on existing curated models in **1 SQL `UPDATE ... FROM (VALUES ...)` query**, using verified `cdn.dummyjson.com` `.webp` thumbnails and `/images/iphone2.png`.
+   - Inserts real CSV `phone_model` rows (1,000 rows/query) and their RAM/ROM `phone_variant` rows (2,000 rows/query) via `INSERT ... ON CONFLICT DO NOTHING`.
+   - Multiplies base models across 40 edition tiers × 3 variants per model in multi-row SQL batches until `phone_variant` reaches `--target-variants=100000` (1,00,000+ rows), where every scaled row inherits its parent model's `imageUrl`.
+
+---
+
+## Step 6: Scale Optimization — Cursor Pagination & `pg_trgm` Search (`migrations/Version20261219183730.php`)
+
+1. **Composite Cursor Index (`idx_model_brand_id` on `(brand_id, id)`)**:
+   - `PhoneModelRepository::findPageByBrandWithFilters()` fetches `limit + 1` rows using `WHERE brand_id = :brand AND id > :cursor ORDER BY id ASC` (default `limit=24`, max `100`), returning `pagination: { limit, nextCursor, hasMore }` without slow `OFFSET` scans or extra `COUNT(*)` queries.
+   - `findSeriesTabsByBrand()` uses `SELECT DISTINCT m.series` instead of hydrating thousands of `PhoneModel` objects.
+2. **PostgreSQL Trigram Extension (`pg_trgm`) + GIN Index (`idx_phone_model_name_trgm`)**:
+   - Enabled `CREATE EXTENSION IF NOT EXISTS pg_trgm` and indexed `phone_model(name)` (`USING gin (name gin_trgm_ops)`).
+   - Added `GET /api/phones/search?q=&limit=20` (`PhoneModelRepository::searchGlobal()`) for typo-tolerant search (`name ILIKE :q OR name % :raw`) ordered by trigram `similarity()` across all 33,688+ models.
+
+---
+
+## Next Step (Connect Frontend & Deploy to Cloudflare!)
+
+1. **Push Step 5 & Step 6 commits** (`GenerateScaleDataCommand.php`, `smartphones.csv`, `Version20261219183730.php`, `PhoneModel.php`, `PhoneModelRepository.php`, `PhoneController.php`, `DOCS.md`).
+2. **Configure CORS & Connect `resell-ui`**:
+   - Install/configure `nelmio/cors-bundle` in `resell-api` and swap static catalog/auth data in `resell-ui` for live `fetch()` calls (showing real `imageUrl`s + cursor pagination).
+3. **Deploy to Cloudflare**:
+   - Host `resell-api` on a free PHP/Docker tier (Render / Koyeb) and deploy `resell-ui` on Cloudflare (`@opennextjs/cloudflare`).
