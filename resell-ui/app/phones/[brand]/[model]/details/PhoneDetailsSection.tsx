@@ -4,10 +4,11 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import AuthModal from "@/components/AuthModal";
-import { saveAuthPhone, useAuthPhone } from "@/lib/auth";
+import { createQuote } from "@/lib/api";
+import { parseAuthPhone, saveAuthPhone, useAuthPhone } from "@/lib/auth";
 import type { PhoneModelItem, PhoneVariant } from "../../../models";
 import { initPhoneSignalAnimation } from "../../../script";
-import PhoneModelPlaceholder from "../../PhoneModelPlaceholder";
+import PhoneModelVisual from "../../PhoneModelVisual";
 
 interface PhoneDetailsSectionProps {
   brandId: string;
@@ -219,6 +220,8 @@ export default function PhoneDetailsSection({
   const [hasBoxAndCharger, setHasBoxAndCharger] = useState<boolean | null>(null);
   const [hasBill, setHasBill] = useState<boolean | null>(null);
   const [showExactEstimate, setShowExactEstimate] = useState(false);
+  const [serverEstimate, setServerEstimate] = useState<number | null>(null);
+  const [isSavingQuote, setIsSavingQuote] = useState(false);
   const authPhone = useAuthPhone();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [toastState, setToastState] = useState<{ open: boolean; key: number }>({
@@ -288,8 +291,38 @@ export default function PhoneDetailsSection({
   const handleAnswerChange = (updater: () => void) => {
     updater();
     setShowExactEstimate(false);
+    setServerEstimate(null);
     setToastState((prev) => (prev.open ? { ...prev, open: false } : prev));
     burstRef.current();
+  };
+
+  const submitQuoteForUser = async (fullPhone: string) => {
+    if (!screenId || !batteryId || hasBoxAndCharger === null || hasBill === null) {
+      return;
+    }
+
+    setIsSavingQuote(true);
+    try {
+      const { countryCode, phoneNumber } = parseAuthPhone(fullPhone);
+      const saved = await createQuote({
+        countryCode,
+        phoneNumber,
+        brandSlug: brandId,
+        modelSlug: model.id,
+        variantSlug: selectedVariant.id,
+        screenCondition: screenId,
+        batteryHealth: batteryId,
+        hasBoxAndCharger,
+        hasBill,
+      });
+      setServerEstimate(saved.estimatedPrice);
+    } catch {
+      // Fall back to client calculation if API is unreachable
+      setServerEstimate(null);
+    } finally {
+      setIsSavingQuote(false);
+      setShowExactEstimate(true);
+    }
   };
 
   const handleContinue = () => {
@@ -304,13 +337,13 @@ export default function PhoneDetailsSection({
       return;
     }
 
-    setShowExactEstimate(true);
+    void submitQuoteForUser(authPhone);
   };
 
   const handleAuthSuccess = (phoneNumber: string) => {
     saveAuthPhone(phoneNumber);
     setIsAuthModalOpen(false);
-    setShowExactEstimate(true);
+    void submitQuoteForUser(phoneNumber);
   };
 
   return (
@@ -609,9 +642,10 @@ export default function PhoneDetailsSection({
                 <button
                   type="button"
                   onClick={handleContinue}
-                  className="group inline-flex cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#004832] px-7 py-3 text-sm font-semibold text-white transition-colors duration-300 hover:bg-[#148c58] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#148c58]/40"
+                  disabled={isSavingQuote}
+                  className="group inline-flex cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#004832] px-7 py-3 text-sm font-semibold text-white transition-colors duration-300 hover:bg-[#148c58] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#148c58]/40 disabled:cursor-wait disabled:opacity-70"
                 >
-                  <span>Continue</span>
+                  <span>{isSavingQuote ? "Calculating..." : "Continue"}</span>
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 16 13"
@@ -629,19 +663,27 @@ export default function PhoneDetailsSection({
                 </button>
               </div>
 
-              {showExactEstimate && authPhone && exactEstimate !== null && (
+              {showExactEstimate && authPhone && (serverEstimate ?? exactEstimate) !== null && (
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#8fdab3] bg-[#f4fbf6] px-5 py-4">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-[#075c3a]">
                       Estimated Exact Value
                     </p>
                     <p className="mt-0.5 text-2xl font-bold tracking-tight text-[#148c58] sm:text-3xl">
-                      ₹{exactEstimate.toLocaleString("en-IN")}
+                      ₹{(serverEstimate ?? exactEstimate)!.toLocaleString("en-IN")}
                     </p>
                   </div>
-                  <p className="max-w-xs text-xs leading-5 text-[#425b50]">
-                    Calculated for {model.name} ({selectedVariant.label}) based on your selected condition details.
-                  </p>
+                  <div className="flex flex-col items-start gap-2 sm:items-end">
+                    <p className="max-w-xs text-xs leading-5 text-[#425b50] sm:text-right">
+                      Calculated for {model.name} ({selectedVariant.label}) based on your selected condition details.
+                    </p>
+                    <Link
+                      href="/quotes"
+                      className="text-xs font-semibold text-[#148c58] underline underline-offset-4 hover:text-[#004832]"
+                    >
+                      View My Quotes &rarr;
+                    </Link>
+                  </div>
                 </div>
               )}
             </div>
@@ -676,8 +718,10 @@ export default function PhoneDetailsSection({
               {/* Phone Showcase + 3 Animated Green Signal Lines */}
               <div className="my-8 flex flex-col items-center">
                 <div className="relative flex w-fit items-center justify-center">
-                  <PhoneModelPlaceholder
-                    variant={model.variant}
+                  <PhoneModelVisual
+                    imageUrl={model.imageUrl}
+                    name={model.name}
+                    finish={model.variant}
                     brandId={brandId}
                     className="h-52 w-60 sm:h-60 sm:w-68"
                   />

@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import { fetchModelDetail, mapApiModelDetailToItem } from "@/lib/api";
 import { PHONE_BRANDS } from "../../../brands";
-import { PHONE_MODELS_BY_BRAND } from "../../../models";
+import { PHONE_MODELS_BY_BRAND, type PhoneModelItem } from "../../../models";
 import PhoneDetailsSection from "./PhoneDetailsSection";
 
 type PageProps = {
@@ -26,20 +27,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { brand: brandSlug, model: modelSlug } = await params;
   const normalizedBrand = brandSlug.toLowerCase();
-  const brand = PHONE_BRANDS.find((item) => item.id === normalizedBrand);
-  const model = PHONE_MODELS_BY_BRAND[normalizedBrand]?.models.find(
+  const staticModel = PHONE_MODELS_BY_BRAND[normalizedBrand]?.models.find(
     (item) => item.id === modelSlug.toLowerCase(),
   );
-
-  if (!brand || !model) {
-    return {
-      title: "Device Details | Resell",
-    };
-  }
+  const displayName = staticModel?.name ?? modelSlug.replace(/-/g, " ");
 
   return {
-    title: `${model.name} Condition Details | Resell`,
-    description: `Answer a few quick questions about your ${model.name} to get its exact resale value.`,
+    title: `${displayName} Condition Details | Resell`,
+    description: `Answer a few quick questions about your ${displayName} to get its exact resale value.`,
   };
 }
 
@@ -48,12 +43,25 @@ async function ModelDetailsContent({ params, searchParams }: PageProps) {
     await Promise.all([params, searchParams]);
 
   const normalizedBrand = brandSlug.toLowerCase();
-  const brand = PHONE_BRANDS.find((item) => item.id === normalizedBrand);
-  const model = PHONE_MODELS_BY_BRAND[normalizedBrand]?.models.find(
-    (item) => item.id === modelSlug.toLowerCase(),
-  );
+  const normalizedModel = modelSlug.toLowerCase();
 
-  if (!brand || !model) {
+  let brandName =
+    PHONE_BRANDS.find((item) => item.id === normalizedBrand)?.name ??
+    normalizedBrand;
+  let model: PhoneModelItem | null = null;
+
+  try {
+    const apiData = await fetchModelDetail(normalizedBrand, normalizedModel);
+    brandName = apiData.brand.name;
+    model = mapApiModelDetailToItem(apiData);
+  } catch {
+    model =
+      PHONE_MODELS_BY_BRAND[normalizedBrand]?.models.find(
+        (item) => item.id === normalizedModel,
+      ) ?? null;
+  }
+
+  if (!model || model.variants.length === 0) {
     notFound();
   }
 
@@ -63,8 +71,8 @@ async function ModelDetailsContent({ params, searchParams }: PageProps) {
 
   return (
     <PhoneDetailsSection
-      brandId={brand.id}
-      brandName={brand.name}
+      brandId={normalizedBrand}
+      brandName={brandName}
       model={model}
       selectedVariant={selectedVariant}
     />
