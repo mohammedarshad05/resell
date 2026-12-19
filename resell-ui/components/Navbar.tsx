@@ -41,13 +41,9 @@ export default function Navbar() {
               <Link href="/#how-it-works" className="hidden transition hover:text-[#148c58] sm:block">
                 How It Works
               </Link>
-              <span
-                aria-disabled="true"
-                title="My Quotes will be available soon"
-                className="hidden cursor-not-allowed text-[#102820]/45 sm:block"
-              >
+              <Link href="/quotes" className="hidden transition hover:text-[#148c58] sm:block">
                 My Quotes
-              </span>
+              </Link>
               {authPhone ? (
                 <div className="flex items-center gap-2">
                   <span className="hidden items-center gap-1.5 rounded-full bg-[#e9f8ef] px-3 py-1.5 text-[11px] font-semibold text-[#075c3a] sm:inline-flex sm:text-xs">

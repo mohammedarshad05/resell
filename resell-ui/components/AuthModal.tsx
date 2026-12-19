@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { loginWithPhone } from "@/lib/api";
 
 interface AuthModalProps {
   open: boolean;
@@ -42,6 +43,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
   const [phoneInput, setPhoneInput] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [socialHint, setSocialHint] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -75,8 +77,10 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
     if (socialHint) setSocialHint("");
   };
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (isSubmitting) return;
+
     if (phoneInput.length < selectedCountry.digits) {
       setErrorMessage(
         `Please enter a valid ${selectedCountry.digits}-digit mobile number.`,
@@ -85,8 +89,21 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
       return;
     }
 
-    const formattedNumber = `${countryCode} ${phoneInput}`;
-    onSuccess(formattedNumber);
+    setIsSubmitting(true);
+    setErrorMessage("");
+    try {
+      const response = await loginWithPhone(countryCode, phoneInput);
+      onSuccess(response.fullPhone);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to sign in right now. Please try again.",
+      );
+      inputRef.current?.focus();
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleSocialPlaceholder = (provider: string) => {
@@ -363,9 +380,10 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
 
                 <button
                   type="submit"
-                  className="group mt-4 flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#004832] py-3.5 text-sm font-semibold text-white transition-colors duration-300 hover:bg-[#148c58] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#148c58]/40"
+                  disabled={isSubmitting}
+                  className="group mt-4 flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#004832] py-3.5 text-sm font-semibold text-white transition-colors duration-300 hover:bg-[#148c58] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#148c58]/40 disabled:cursor-wait disabled:opacity-70"
                 >
-                  <span>Continue</span>
+                  <span>{isSubmitting ? "Verifying..." : "Continue"}</span>
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 16 13"
