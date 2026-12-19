@@ -18,6 +18,7 @@ export interface PhoneModelItem {
   series: string;
   specs: string;
   variant: PhoneFinishVariant;
+  imageUrl?: string | null;
   variants: PhoneVariant[];
 }
 

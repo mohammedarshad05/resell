@@ -44,3 +44,21 @@ export function clearAuthPhone() {
   window.localStorage.removeItem(AUTH_STORAGE_KEY);
   window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
 }
+
+export function parseAuthPhone(fullPhone: string): {
+  countryCode: string;
+  phoneNumber: string;
+} {
+  const trimmed = fullPhone.trim();
+  const match = trimmed.match(/^(\+\d+)\s*(.+)$/);
+  if (match) {
+    return {
+      countryCode: match[1],
+      phoneNumber: match[2].replace(/\D/g, ""),
+    };
+  }
+  return {
+    countryCode: "+91",
+    phoneNumber: trimmed.replace(/\D/g, ""),
+  };
+}
