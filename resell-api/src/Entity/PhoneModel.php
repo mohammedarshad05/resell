@@ -15,6 +15,8 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: PhoneModelRepository::class)]
 #[ORM\UniqueConstraint(name: 'uniq_brand_model_slug', columns: ['brand_id', 'slug'])]
 #[ORM\Index(name: 'idx_model_brand_series', columns: ['brand_id', 'series'])]
+#[ORM\Index(name: 'idx_model_brand_id', columns: ['brand_id', 'id'])]
+#[ORM\Index(name: 'idx_phone_model_name_trgm', columns: ['name'])]
 class PhoneModel
 {
     #[ORM\Id]

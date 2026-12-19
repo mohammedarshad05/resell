@@ -46,8 +46,8 @@ final class PhoneController extends AbstractController
     }
 
     /**
-     * GET /api/phones/brands/{brandSlug}/models?series=&q=
-     * Powers Step 2: returns brand metadata, series filter tabs, and filtered models.
+     * GET /api/phones/brands/{brandSlug}/models?series=&q=&cursor=&limit=24
+     * Powers Step 2: returns brand metadata, series tabs, cursor-paginated models, and pagination state.
      */
     #[Route('/phones/brands/{brandSlug}/models', name: 'api_phones_brand_models', methods: ['GET'])]
     public function modelsByBrand(
@@ -63,16 +63,12 @@ final class PhoneController extends AbstractController
 
         $series = $request->query->get('series');
         $query = $request->query->get('q');
+        $cursorRaw = $request->query->get('cursor');
+        $cursor = is_numeric($cursorRaw) ? (int) $cursorRaw : null;
+        $limit = min(100, max(1, (int) $request->query->get('limit', 24)));
 
-        $allBrandModels = $modelRepository->findByBrandWithFilters($brand);
-        $seriesTabs = array_values(array_unique(array_map(
-            fn($model) => (string) $model->getSeries(),
-            $allBrandModels,
-        )));
-
-        $filteredModels = ($series || $query)
-            ? $modelRepository->findByBrandWithFilters($brand, $series, $query)
-            : $allBrandModels;
+        $seriesTabs = $modelRepository->findSeriesTabsByBrand($brand);
+        $page = $modelRepository->findPageByBrandWithFilters($brand, $series, $query, $cursor, $limit);
 
         return $this->json([
             'brand' => [
@@ -89,7 +85,35 @@ final class PhoneController extends AbstractController
                 'specs' => $model->getSpecs(),
                 'finish' => $model->getFinish(),
                 'imageUrl' => $model->getImageUrl(),
-            ], $filteredModels),
+            ], $page['items']),
+            'pagination' => [
+                'limit' => $limit,
+                'nextCursor' => $page['nextCursor'],
+                'hasMore' => $page['hasMore'],
+            ],
+        ]);
+    }
+
+    /**
+     * GET /api/phones/search?q=&limit=20
+     * Global typo-tolerant model search across all brands powered by PostgreSQL pg_trgm.
+     */
+    #[Route('/phones/search', name: 'api_phones_search', methods: ['GET'])]
+    public function search(Request $request, PhoneModelRepository $modelRepository): JsonResponse
+    {
+        $query = trim((string) $request->query->get('q', ''));
+        $limit = min(50, max(1, (int) $request->query->get('limit', 20)));
+
+        if (mb_strlen($query) < 2) {
+            return $this->json([
+                'query' => $query,
+                'models' => [],
+            ]);
+        }
+
+        return $this->json([
+            'query' => $query,
+            'models' => $modelRepository->searchGlobal($query, $limit),
         ]);
     }
 
