@@ -1,30 +1,81 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import type { BrandModelCatalog } from "../models";
-import PhoneModelPlaceholder from "./PhoneModelPlaceholder";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ApiPaginationMeta,
+  fetchBrandModels,
+  mapApiModelSummaryToItem,
+} from "@/lib/api";
+import type { BrandModelCatalog, PhoneModelItem } from "../models";
+import PhoneModelVisual from "./PhoneModelVisual";
 
 interface PhoneModelSectionProps {
   brandId: string;
   brandName: string;
   catalog: BrandModelCatalog;
+  initialPagination?: ApiPaginationMeta | null;
+  usingApi?: boolean;
 }
 
 export default function PhoneModelSection({
   brandId,
   brandName,
   catalog,
+  initialPagination = null,
+  usingApi = false,
 }: PhoneModelSectionProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeSeries, setActiveSeries] = useState("All models");
+  const [apiModels, setApiModels] = useState<PhoneModelItem[]>(catalog.models);
+  const [pagination, setPagination] = useState<ApiPaginationMeta | null>(initialPagination);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const isFirstRender = useRef(true);
 
   const seriesTabs = useMemo(
     () => ["All models", ...catalog.seriesTabs],
     [catalog.seriesTabs],
   );
 
+  // Sync live filters against cursor-paginated backend when running against resell-api
+  useEffect(() => {
+    if (!usingApi) return;
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setIsLoading(true);
+      try {
+        const res = await fetchBrandModels(brandId, {
+          series: activeSeries,
+          q: searchQuery,
+          limit: 24,
+        });
+        if (!controller.signal.aborted) {
+          setApiModels(res.models.map(mapApiModelSummaryToItem));
+          setPagination(res.pagination ?? null);
+        }
+      } catch {
+        // Keep current list on transient network errors
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
+      }
+    }, 220);
+
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [activeSeries, brandId, searchQuery, usingApi]);
+
   const filteredModels = useMemo(() => {
+    if (usingApi) return apiModels;
     const query = searchQuery.trim().toLowerCase();
 
     return catalog.models.filter((model) => {
@@ -36,7 +87,26 @@ export default function PhoneModelSection({
         model.specs.toLowerCase().includes(query);
       return matchesSeries && matchesQuery;
     });
-  }, [activeSeries, catalog.models, searchQuery]);
+  }, [activeSeries, apiModels, catalog.models, searchQuery, usingApi]);
+
+  const handleLoadMore = async () => {
+    if (!usingApi || !pagination?.hasMore || !pagination.nextCursor || isLoadingMore) {
+      return;
+    }
+    setIsLoadingMore(true);
+    try {
+      const res = await fetchBrandModels(brandId, {
+        series: activeSeries,
+        q: searchQuery,
+        cursor: pagination.nextCursor,
+        limit: 24,
+      });
+      setApiModels((prev) => [...prev, ...res.models.map(mapApiModelSummaryToItem)]);
+      setPagination(res.pagination ?? null);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  };
 
   const handleResetFilters = () => {
     setSearchQuery("");
@@ -146,28 +216,58 @@ export default function PhoneModelSection({
         </div>
 
         {/* Model Cards Grid */}
-        {filteredModels.length > 0 ? (
+        {isLoading ? (
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {filteredModels.map((model) => (
-              <Link
-                key={model.id}
-                href={`/phones/${brandId}/${model.id}`}
-                className="group relative flex flex-col items-center rounded-2xl border border-[#e6ece8] bg-white px-5 py-6 text-center transition-colors duration-300 ease-out hover:border-[#36ad74] focus-visible:border-[#36ad74] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#148c58]/40"
-              >
-                <div className="flex h-28 items-center justify-center">
-                  <PhoneModelPlaceholder variant={model.variant} brandId={brandId} />
-                </div>
-
-                <h2 className="mt-3 text-sm font-bold text-[#102820] sm:text-[15px]">
-                  {model.name}
-                </h2>
-
-                <span className="mt-2 inline-flex items-center rounded-md bg-[#f1f5f3] px-2.5 py-1 text-[11px] font-medium text-[#52665b]">
-                  {model.specs}
-                </span>
-              </Link>
+            {Array.from({ length: 8 }).map((_, index) => (
+              <div
+                key={index}
+                className="h-52 animate-pulse rounded-2xl border border-[#e6ece8] bg-white/75"
+              />
             ))}
           </div>
+        ) : filteredModels.length > 0 ? (
+          <>
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {filteredModels.map((model) => (
+                <Link
+                  key={model.id}
+                  href={`/phones/${brandId}/${model.id}`}
+                  className="group relative flex flex-col items-center rounded-2xl border border-[#e6ece8] bg-white px-5 py-6 text-center transition-colors duration-300 ease-out hover:border-[#36ad74] focus-visible:border-[#36ad74] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#148c58]/40"
+                >
+                  <div className="flex h-28 items-center justify-center">
+                    <PhoneModelVisual
+                      imageUrl={model.imageUrl}
+                      name={model.name}
+                      finish={model.variant}
+                      brandId={brandId}
+                      className="h-28 w-36"
+                    />
+                  </div>
+
+                  <h2 className="mt-3 text-sm font-bold text-[#102820] sm:text-[15px]">
+                    {model.name}
+                  </h2>
+
+                  <span className="mt-2 inline-flex items-center rounded-md bg-[#f1f5f3] px-2.5 py-1 text-[11px] font-medium text-[#52665b]">
+                    {model.specs}
+                  </span>
+                </Link>
+              ))}
+            </div>
+
+            {usingApi && pagination?.hasMore && (
+              <div className="mt-8 flex justify-center">
+                <button
+                  type="button"
+                  onClick={handleLoadMore}
+                  disabled={isLoadingMore}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#cce4d6] bg-white px-6 py-2.5 text-xs font-semibold text-[#0c6b42] shadow-[0_4px_12px_rgba(16,40,32,0.05)] transition-colors hover:border-[#148c58] hover:bg-[#e9f8ef] disabled:cursor-wait disabled:opacity-65 sm:text-sm"
+                >
+                  <span>{isLoadingMore ? "Loading models..." : "Load More Models"}</span>
+                </button>
+              </div>
+            )}
+          </>
         ) : (
           <div className="mt-6 rounded-2xl border border-[#e3eae5] bg-white/85 px-6 py-10 text-center text-sm text-[#425b50]">
             No {brandName} models match your current filter.{" "}

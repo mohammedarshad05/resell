@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { PhoneModelItem } from "../../models";
-import PhoneModelPlaceholder from "../PhoneModelPlaceholder";
+import PhoneModelVisual from "../PhoneModelVisual";
 
 interface PhoneVariantSectionProps {
   brandId: string;
@@ -112,8 +112,10 @@ export default function PhoneVariantSection({
           <div className="grid items-center gap-8 md:grid-cols-[0.42fr_0.58fr] lg:gap-12">
             {/* Left Phone Showcase */}
             <div className="flex items-center justify-center rounded-2xl bg-[#f4fbf6] p-8 sm:p-10">
-              <PhoneModelPlaceholder
-                variant={model.variant}
+              <PhoneModelVisual
+                imageUrl={model.imageUrl}
+                name={model.name}
+                finish={model.variant}
                 brandId={brandId}
                 className="h-44 w-52 sm:h-52 sm:w-60"
               />

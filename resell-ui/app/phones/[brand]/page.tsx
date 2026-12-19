@@ -3,8 +3,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import {
+  type ApiPaginationMeta,
+  fetchBrandModels,
+  mapApiBrandModelsToCatalog,
+} from "@/lib/api";
 import { PHONE_BRANDS } from "../brands";
-import { PHONE_MODELS_BY_BRAND } from "../models";
+import { type BrandModelCatalog, PHONE_MODELS_BY_BRAND } from "../models";
 import PhoneModelSection from "./PhoneModelSection";
 
 type PageProps = {
@@ -17,35 +22,52 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { brand: brandSlug } = await params;
-  const brand = PHONE_BRANDS.find((item) => item.id === brandSlug.toLowerCase());
-
-  if (!brand) {
-    return {
-      title: "Select Model | Resell",
-    };
-  }
+  const normalizedSlug = brandSlug.toLowerCase();
+  const staticBrand = PHONE_BRANDS.find((item) => item.id === normalizedSlug);
+  const brandName =
+    staticBrand?.name ??
+    normalizedSlug.charAt(0).toUpperCase() + normalizedSlug.slice(1);
 
   return {
-    title: `Choose your ${brand.name} model | Resell`,
-    description: `Pick your ${brand.name} smartphone model to get an accurate instant resale estimate.`,
+    title: `Choose your ${brandName} model | Resell`,
+    description: `Pick your ${brandName} smartphone model to get an accurate instant resale estimate.`,
   };
 }
 
 async function BrandModelsContent({ params }: PageProps) {
   const { brand: brandSlug } = await params;
   const normalizedSlug = brandSlug.toLowerCase();
-  const brand = PHONE_BRANDS.find((item) => item.id === normalizedSlug);
-  const catalog = PHONE_MODELS_BY_BRAND[normalizedSlug];
+  const staticBrand = PHONE_BRANDS.find((item) => item.id === normalizedSlug);
+  const staticCatalog = PHONE_MODELS_BY_BRAND[normalizedSlug];
 
-  if (!brand || !catalog) {
+  let brandName = staticBrand?.name ?? normalizedSlug;
+  let catalog: BrandModelCatalog | null = null;
+  let initialPagination: ApiPaginationMeta | null = null;
+  let usingApi = false;
+
+  try {
+    const apiData = await fetchBrandModels(normalizedSlug, { limit: 24 });
+    brandName = apiData.brand.name;
+    catalog = mapApiBrandModelsToCatalog(apiData);
+    initialPagination = apiData.pagination ?? null;
+    usingApi = true;
+  } catch {
+    if (staticBrand && staticCatalog) {
+      catalog = staticCatalog;
+    }
+  }
+
+  if (!catalog) {
     notFound();
   }
 
   return (
     <PhoneModelSection
-      brandId={brand.id}
-      brandName={brand.name}
+      brandId={normalizedSlug}
+      brandName={brandName}
       catalog={catalog}
+      initialPagination={initialPagination}
+      usingApi={usingApi}
     />
   );
 }
