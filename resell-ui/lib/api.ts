@@ -12,6 +12,13 @@ export function getApiBaseUrl(): string {
   return raw.replace(/\/+$/, "");
 }
 
+export interface ApiCategoryItem {
+  id: number;
+  slug: string;
+  name: string;
+  isActive: boolean;
+}
+
 export interface ApiBrandSummary {
   id: number;
   slug: string;
@@ -166,6 +173,10 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   return (await response.json()) as T;
+}
+
+export async function fetchCategories(): Promise<ApiCategoryItem[]> {
+  return apiFetch<ApiCategoryItem[]>("/api/categories");
 }
 
 export async function fetchPhoneBrands(): Promise<ApiBrandSummary[]> {

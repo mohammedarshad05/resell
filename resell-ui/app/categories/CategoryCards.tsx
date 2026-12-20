@@ -1,14 +1,15 @@
 import Link from "next/link";
+import type { ApiCategoryItem } from "@/lib/api";
 
-const categories = [
-  { name: "Phones", status: "Active", kind: "phone", available: true },
-  { name: "Laptops", status: "Coming Soon", kind: "laptop", available: false },
-  { name: "Audio", status: "Coming Soon", kind: "audio", available: false },
-  { name: "Gaming", status: "Coming Soon", kind: "gaming", available: false },
+const DEFAULT_CATEGORIES = [
+  { slug: "phones", name: "Phones", isActive: true },
+  { slug: "laptops", name: "Laptops", isActive: false },
+  { slug: "audio", name: "Audio", isActive: false },
+  { slug: "gaming", name: "Gaming", isActive: false },
 ];
 
 function CategoryArtwork({ kind }: { kind: string }) {
-  if (kind === "phone") {
+  if (kind === "phones" || kind === "phone") {
     return (
       <svg aria-hidden="true" viewBox="0 0 72 80" className="h-[68px] w-[62px]">
         <defs>
@@ -25,7 +26,7 @@ function CategoryArtwork({ kind }: { kind: string }) {
     );
   }
 
-  if (kind === "laptop") {
+  if (kind === "laptops" || kind === "laptop") {
     return (
       <svg aria-hidden="true" viewBox="0 0 96 72" className="h-[62px] w-[86px]">
         <rect x="18" y="8" width="60" height="42" rx="3" fill="#aeb8b3" />
@@ -61,9 +62,14 @@ function CategoryArtwork({ kind }: { kind: string }) {
 
 export default function CategoryCards({
   className = "",
+  categories,
 }: {
   className?: string;
+  categories?: ApiCategoryItem[];
 } = {}) {
+  const items =
+    categories && categories.length > 0 ? categories : DEFAULT_CATEGORIES;
+
   return (
     <section
       id="categories"
@@ -72,22 +78,22 @@ export default function CategoryCards({
     >
       <div className="lg:container mx-auto px-4">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-          {categories.map((category) => {
-            const className = `relative min-h-[132px] rounded-2xl border border-transparent bg-white p-3 text-left transition-colors duration-300 ease-out focus-visible:outline-none sm:min-h-[148px] sm:p-4 ${
-              category.available
+          {items.map((category) => {
+            const cardClassName = `relative min-h-[132px] rounded-2xl border border-transparent bg-white p-3 text-left transition-colors duration-300 ease-out focus-visible:outline-none sm:min-h-[148px] sm:p-4 ${
+              category.isActive
                 ? "hover:border-[#36ad74] focus-visible:border-[#36ad74]"
                 : ""
             }`;
             const content = (
               <>
                 <div className="flex h-[76px] items-center justify-center sm:h-[88px]">
-                  <CategoryArtwork kind={category.kind} />
+                  <CategoryArtwork kind={category.slug} />
                 </div>
                 <div className="mt-1 flex h-7 items-center justify-between">
                   <span className="text-sm font-semibold text-[#273b31]">
                     {category.name}
                   </span>
-                  {category.available && (
+                  {category.isActive && (
                     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#004832] text-white">
                       <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
                         <path d="M4 10h11m0 0-4-4m4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -97,25 +103,25 @@ export default function CategoryCards({
                 </div>
                 <span
                   className={`absolute right-3 top-3 rounded-full px-2 py-1 text-[9px] font-semibold ${
-                    category.available
+                    category.isActive
                       ? "bg-[#d5f3e1] text-[#147345]"
                       : "bg-[#f0f1ef] text-[#7b837e]"
                   }`}
                 >
-                  {category.available ? "● Active" : category.status}
+                  {category.isActive ? "● Active" : "Coming Soon"}
                 </span>
               </>
             );
 
-            return category.available ? (
-              <Link key={category.name} href="/phones" className={className}>
+            return category.isActive ? (
+              <Link key={category.slug} href={`/${category.slug}`} className={cardClassName}>
                 {content}
               </Link>
             ) : (
               <article
-                key={category.name}
+                key={category.slug}
                 aria-label={`${category.name}, coming soon`}
-                className={className}
+                className={cardClassName}
               >
                 {content}
               </article>

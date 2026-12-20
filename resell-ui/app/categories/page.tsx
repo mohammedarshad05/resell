@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import { type ApiCategoryItem, fetchCategories } from "@/lib/api";
 import CategoriesSection from "./CategoriesSection";
 import CategoryCards from "./CategoryCards";
 
@@ -8,6 +10,16 @@ export const metadata = {
   description:
     "Select a category below to get an instant, accurate estimate for your used electronics.",
 };
+
+async function CategoriesListContent() {
+  let categories: ApiCategoryItem[] | undefined;
+  try {
+    categories = await fetchCategories();
+  } catch {
+    categories = undefined;
+  }
+  return <CategoryCards categories={categories} />;
+}
 
 export default function CategoriesPage() {
   return (
@@ -24,7 +36,9 @@ export default function CategoriesPage() {
         />
 
         <CategoriesSection />
-        <CategoryCards />
+        <Suspense fallback={<CategoryCards />}>
+          <CategoriesListContent />
+        </Suspense>
       </div>
 
       <Footer />
