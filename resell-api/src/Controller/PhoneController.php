@@ -35,14 +35,7 @@ final class PhoneController extends AbstractController
     #[Route('/phones/brands', name: 'api_phones_brands', methods: ['GET'])]
     public function brands(BrandRepository $brandRepository): JsonResponse
     {
-        $brands = $brandRepository->findByCategorySlug('phones');
-
-        return $this->json(array_map(fn($brand) => [
-            'id' => $brand->getId(),
-            'slug' => $brand->getSlug(),
-            'name' => $brand->getName(),
-            'modelCount' => $brand->getPhoneModels()->count(),
-        ], $brands));
+        return $this->json($brandRepository->findSummariesByCategorySlug('phones'));
     }
 
     /**
