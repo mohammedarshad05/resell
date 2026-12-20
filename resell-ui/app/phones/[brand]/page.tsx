@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 async function BrandModelsContent({ params }: PageProps) {
   const { brand: brandSlug } = await params;
-  const normalizedSlug = brandSlug.toLowerCase();
+  const normalizedSlug = decodeURIComponent(brandSlug).toLowerCase();
   const staticBrand = PHONE_BRANDS.find((item) => item.id === normalizedSlug);
   const staticCatalog = PHONE_MODELS_BY_BRAND[normalizedSlug];
 

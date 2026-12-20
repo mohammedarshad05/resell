@@ -4,8 +4,22 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PHONE_BRANDS } from "./brands";
+import type { ApiBrandSummary } from "@/lib/api";
+import { PHONE_BRANDS, type PhoneBrand } from "./brands";
 import { initPhoneSignalAnimation } from "./script";
+
+interface DisplayBrand extends PhoneBrand {
+  modelCount?: number;
+}
+
+function BrandMonogram({ name }: { name: string }) {
+  const short = name.length <= 7 ? name.toUpperCase() : name.slice(0, 6).toUpperCase();
+  return (
+    <span className="inline-flex items-center justify-center rounded-lg border border-[#d6e7dd] bg-[#f4fbf6] px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-[#0b4f3a]">
+      {short}
+    </span>
+  );
+}
 
 const TRUST_ITEMS = [
   {
@@ -50,10 +64,15 @@ const TRUST_ITEMS = [
   },
 ];
 
-export default function PhoneBrandSection() {
+export default function PhoneBrandSection({
+  apiBrands,
+}: {
+  apiBrands?: ApiBrandSummary[];
+} = {}) {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedBrandId, setSelectedBrandId] = useState("apple");
+  const [showAllBrands, setShowAllBrands] = useState(false);
 
   const sparkRef1 = useRef<SVGPathElement>(null);
   const sparkRef2 = useRef<SVGPathElement>(null);
@@ -70,18 +89,41 @@ export default function PhoneBrandSection() {
     return cleanup;
   }, []);
 
+  const allBrands = useMemo<DisplayBrand[]>(() => {
+    const staticLogoMap = new Map(PHONE_BRANDS.map((b) => [b.id, b]));
+    if (!apiBrands || apiBrands.length === 0) {
+      return PHONE_BRANDS;
+    }
+
+    const merged: DisplayBrand[] = apiBrands
+      .filter((b) => b.modelCount > 0)
+      .map((b) => {
+        const staticBrand = staticLogoMap.get(b.slug);
+        return {
+          id: b.slug,
+          name: staticBrand?.name ?? b.name,
+          logo: staticBrand?.logo ?? <BrandMonogram name={b.name} />,
+          modelCount: b.modelCount,
+        };
+      });
+
+    return merged.length > 0 ? merged : PHONE_BRANDS;
+  }, [apiBrands]);
+
   const filteredBrands = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    if (!query) return PHONE_BRANDS;
-    return PHONE_BRANDS.filter((brand) =>
-      brand.name.toLowerCase().includes(query),
-    );
-  }, [searchQuery]);
+    if (query) {
+      return allBrands.filter((brand) =>
+        brand.name.toLowerCase().includes(query) || brand.id.toLowerCase().includes(query),
+      );
+    }
+    return showAllBrands ? allBrands : allBrands.slice(0, 12);
+  }, [allBrands, searchQuery, showAllBrands]);
 
   const handleSelectBrand = (brandId: string) => {
     setSelectedBrandId(brandId);
     burstRef.current();
-    router.push(`/phones/${brandId}`);
+    router.push(`/phones/${encodeURIComponent(brandId)}`);
   };
 
   const handleChooseOther = () => {
@@ -224,6 +266,11 @@ export default function PhoneBrandSection() {
                       <span className="mt-2 text-xs font-semibold text-[#1f3329]">
                         {brand.name}
                       </span>
+                      {typeof brand.modelCount === "number" && (
+                        <span className="mt-0.5 text-[10px] font-medium text-[#698074]">
+                          {brand.modelCount} models
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -241,17 +288,30 @@ export default function PhoneBrandSection() {
               </div>
             )}
 
-            {/* Helper Link */}
-            <p className="mt-5 text-xs text-[#546b5f]">
-              Can&apos;t find your brand?{" "}
-              <button
-                type="button"
-                onClick={handleChooseOther}
-                className="cursor-pointer border-b border-[#148c58] pb-0.5 font-semibold text-[#148c58] transition-colors hover:border-[#004832] hover:text-[#004832]"
-              >
-                Choose Other &rsaquo;
-              </button>
-            </p>
+            {/* Helper Link & All Brands Toggle */}
+            <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-[#546b5f]">
+              <p>
+                Can&apos;t find your brand?{" "}
+                <button
+                  type="button"
+                  onClick={handleChooseOther}
+                  className="cursor-pointer border-b border-[#148c58] pb-0.5 font-semibold text-[#148c58] transition-colors hover:border-[#004832] hover:text-[#004832]"
+                >
+                  Choose Other &rsaquo;
+                </button>
+              </p>
+              {allBrands.length > 12 && !searchQuery.trim() && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllBrands((prev) => !prev)}
+                  className="cursor-pointer rounded-full border border-[#cce4d6] bg-white px-3.5 py-1 text-xs font-semibold text-[#0c6b42] transition-colors hover:border-[#148c58] hover:bg-[#e9f8ef]"
+                >
+                  {showAllBrands
+                    ? "Show top 12 brands"
+                    : `Show all ${allBrands.length} brands`}
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Right Column: Man Image + 3 Animated Green Signal Lines + Floating Worth Card */}

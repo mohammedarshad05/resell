@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import { type ApiBrandSummary, fetchPhoneBrands } from "@/lib/api";
 import PhoneBrandSection from "./PhoneBrandSection";
 
 export const metadata = {
@@ -7,6 +9,17 @@ export const metadata = {
   description:
     "Choose your phone brand to get started and estimate your device's current market value.",
 };
+
+async function PhoneBrandsContent() {
+  let apiBrands: ApiBrandSummary[] | undefined;
+  try {
+    apiBrands = await fetchPhoneBrands();
+  } catch {
+    apiBrands = undefined;
+  }
+
+  return <PhoneBrandSection apiBrands={apiBrands} />;
+}
 
 export default function PhonesPage() {
   return (
@@ -22,7 +35,9 @@ export default function PhonesPage() {
           className="pointer-events-none absolute -right-52 top-8 h-[42rem] w-[42rem] rounded-full bg-[#b7e2ca]/65 blur-3xl"
         />
 
-        <PhoneBrandSection />
+        <Suspense fallback={<PhoneBrandSection />}>
+          <PhoneBrandsContent />
+        </Suspense>
       </div>
 
       <Footer />

@@ -42,8 +42,9 @@ export default function PhoneModelVisual({
         src={imageUrl}
         alt={name}
         loading="lazy"
+        referrerPolicy="no-referrer"
         onError={() => setHasError(true)}
-        className="h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(16,40,32,0.12)] transition-transform duration-300 group-hover:scale-[1.03]"
+        className="h-full w-full object-contain mix-blend-multiply drop-shadow-[0_10px_18px_rgba(16,40,32,0.12)] transition-transform duration-300 group-hover:scale-[1.03]"
       />
     </div>
   );
