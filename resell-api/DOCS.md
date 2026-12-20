@@ -96,6 +96,10 @@ To simulate production e-commerce scale cleanly on Neon PostgreSQL without slow 
    - Batch-backfills `image_url` on existing curated models in **1 SQL `UPDATE ... FROM (VALUES ...)` query**, using verified `cdn.dummyjson.com` `.webp` thumbnails and `/images/iphone2.png`.
    - Inserts real CSV `phone_model` rows (1,000 rows/query) and their RAM/ROM `phone_variant` rows (2,000 rows/query) via `INSERT ... ON CONFLICT DO NOTHING`.
    - Multiplies base models across 40 edition tiers × 3 variants per model in multi-row SQL batches until `phone_variant` reaches `--target-variants=100000` (1,00,000+ rows), where every scaled row inherits its parent model's `imageUrl`.
+3. **Exact-Model Image Matching (`src/Command/SyncModelImagesCommand.php` + `src/Data/verified_model_images.json`)**:
+   - Command: `php bin/console app:sync-model-images` (or `--offline` to apply the cached JSON).
+   - Verifies exact studio photos via concurrent `curl_multi` HTTP `HEAD` checks against GSMArena `bigpic` URLs and exact DummyJSON model matches (`708` verified base model matches).
+   - Any model without a verified exact match is explicitly kept `NULL` (so `resell-ui` renders `<PhoneModelPlaceholder />` instead of showing a mismatched device photo) and cascades base `imageUrl`s down to all `--` scaled editions.
 
 ---
 

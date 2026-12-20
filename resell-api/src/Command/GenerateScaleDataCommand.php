@@ -64,43 +64,8 @@ class GenerateScaleDataCommand extends Command
         'other' => 'Other',
     ];
 
-    /** Verified working smartphone photos per brand (zero 403 hotlink blocks). */
-    private const BRAND_IMAGES = [
-        'apple' => [
-            '/images/iphone2.png',
-            'https://cdn.dummyjson.com/product-images/smartphones/iphone-13-pro/thumbnail.webp',
-            'https://cdn.dummyjson.com/product-images/smartphones/iphone-x/thumbnail.webp',
-            'https://cdn.dummyjson.com/product-images/smartphones/iphone-6/thumbnail.webp',
-        ],
-        'samsung' => [
-            'https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s10/thumbnail.webp',
-            'https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s8/thumbnail.webp',
-            'https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s7/thumbnail.webp',
-        ],
-        'oppo' => [
-            'https://cdn.dummyjson.com/product-images/smartphones/oppo-f19-pro-plus/thumbnail.webp',
-            'https://cdn.dummyjson.com/product-images/smartphones/oppo-k1/thumbnail.webp',
-            'https://cdn.dummyjson.com/product-images/smartphones/oppo-a57/thumbnail.webp',
-        ],
-        'realme' => [
-            'https://cdn.dummyjson.com/product-images/smartphones/realme-xt/thumbnail.webp',
-            'https://cdn.dummyjson.com/product-images/smartphones/realme-x/thumbnail.webp',
-            'https://cdn.dummyjson.com/product-images/smartphones/realme-c35/thumbnail.webp',
-        ],
-        'vivo' => [
-            'https://cdn.dummyjson.com/product-images/smartphones/vivo-x21/thumbnail.webp',
-            'https://cdn.dummyjson.com/product-images/smartphones/vivo-v9/thumbnail.webp',
-            'https://cdn.dummyjson.com/product-images/smartphones/vivo-s1/thumbnail.webp',
-        ],
-    ];
-
-    private const FALLBACK_IMAGES = [
-        'https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s10/thumbnail.webp',
-        'https://cdn.dummyjson.com/product-images/smartphones/oppo-f19-pro-plus/thumbnail.webp',
-        'https://cdn.dummyjson.com/product-images/smartphones/realme-xt/thumbnail.webp',
-        'https://cdn.dummyjson.com/product-images/smartphones/vivo-x21/thumbnail.webp',
-        'https://cdn.dummyjson.com/product-images/smartphones/iphone-13-pro/thumbnail.webp',
-    ];
+    /** @var array<string, string|null> */
+    private array $verifiedImages = [];
 
     private const EDITION_SUFFIXES = [
         ['slug' => '5g-edition', 'label' => '5G Edition', 'factor' => 1.00],
@@ -182,6 +147,7 @@ class GenerateScaleDataCommand extends Command
             return Command::FAILURE;
         }
 
+        $this->verifiedImages = $this->loadVerifiedImages();
         $io->section(sprintf('Parsed %d smartphones from CSV — starting DBAL batch load...', count($csvRows)));
 
         $stats = $this->connection->transactional(function () use ($csvRows, $targetVariants, $io): array {
@@ -318,11 +284,19 @@ class GenerateScaleDataCommand extends Command
         // Single batch UPDATE via PostgreSQL VALUES table instead of N round-trip queries
         $placeholders = [];
         $params = [];
-        foreach ($missing as $idx => $row) {
+        foreach ($missing as $row) {
             $brandSlug = (string) ($idToSlug[(int) $row['brand_id']] ?? 'other');
+            $url = $this->pickImageUrl($brandSlug, (string) $row['slug']);
+            if ($url === null) {
+                continue;
+            }
             $placeholders[] = '(?::int, ?::text)';
             $params[] = (int) $row['id'];
-            $params[] = $this->pickImageUrl($brandSlug, $idx);
+            $params[] = $url;
+        }
+
+        if ($placeholders === []) {
+            return 0;
         }
 
         $sql = sprintf(
@@ -377,7 +351,7 @@ class GenerateScaleDataCommand extends Command
             $specs = mb_substr(sprintf('%s%dGB + %dGB', $is5g ? '5G · ' : '', $ram, $rom), 0, 120);
             $series = mb_substr(trim((string) ($row['price_category'] ?? 'Popular')) ?: 'Popular', 0, 100);
             $finish = self::FINISHES[$index % count(self::FINISHES)];
-            $imageUrl = $this->pickImageUrl($brandSlug, $index);
+            $imageUrl = $this->pickImageUrl($brandSlug, $slug);
             $launchPrice = max(5000, (int) round((float) ($row['price'] ?? 15000)));
 
             $modelPayloads[] = [$brandId, $slug, $name, $series, $specs, $finish, $imageUrl];
@@ -590,11 +564,22 @@ class GenerateScaleDataCommand extends Command
         return [$slug, $name];
     }
 
-    private function pickImageUrl(string $brandSlug, int $index): string
+    /** @return array<string, string|null> */
+    private function loadVerifiedImages(): array
     {
-        $pool = self::BRAND_IMAGES[$brandSlug] ?? self::FALLBACK_IMAGES;
+        $path = $this->projectDir . '/src/Data/verified_model_images.json';
+        if (!is_file($path)) {
+            return [];
+        }
 
-        return $pool[$index % count($pool)];
+        $decoded = json_decode((string) file_get_contents($path), true);
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    private function pickImageUrl(string $brandSlug, string $modelSlug): ?string
+    {
+        $baseSlug = explode('--', $modelSlug)[0];
+        return $this->verifiedImages[$brandSlug . '|' . $baseSlug] ?? null;
     }
 
     private function computeBaseResale(int $launchPrice, string $category): int
