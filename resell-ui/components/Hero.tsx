@@ -67,7 +67,7 @@ export default function Hero() {
 
           <div className="relative mx-auto w-full max-w-153">
             <Image
-              src="/images/hero-image.png"
+              src="/images/hero-image.webp"
               alt="Smartphones with an instant resale estimate"
               width={888}
               height={599}
