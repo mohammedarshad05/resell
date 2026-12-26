@@ -8,13 +8,14 @@
 
 - **`lib/api.ts`**: Typed REST client reading `NEXT_PUBLIC_API_URL` (default `http://127.0.0.1:8000`) for categories, brands, cursor-paginated models, model details, phone login, and quotes.
 - **`lib/auth.ts`**: Reactive mobile auth hook (`useAuthPhone` via `useSyncExternalStore`), `saveAuthPhone`, `clearAuthPhone`, and `parseAuthPhone` synced with `localStorage`.
-- **`components/Navbar.tsx` & `AuthModal.tsx`**: Sticky floating navbar with **My Quotes** link, mobile sign-in modal wired to `POST /api/auth/phone-login`, and sign-out controls.
+- **`components/MintPageShell.tsx`, `BrandMark.tsx`, `Breadcrumb.tsx`, & `StepProgress.tsx`**: Shared page layout shell, brand mark, home-anchored breadcrumbs, and 4-step progress indicator reused across all interior routes.
+- **`components/Navbar.tsx` & `AuthModal.tsx`**: Sticky floating navbar with **My Quotes** link, mobile sign-in modal wired to `POST /api/auth/phone-login`, WebP hero preview, and sign-out controls.
 - **`app/categories/`**: Wired to `GET /api/categories` inside `<Suspense>`.
 - **`app/phones/`**: Wired to `GET /api/phones/brands` inside `<Suspense>`, displaying all 36 DB brands, live search, model counts, and **Show all 36 brands** toggle.
 - **`app/phones/[brand]/`**:
   - `PhoneModelSection.tsx`: Debounced server search, series tabs, and **Load More Models** cursor pagination (`?cursor=...`).
   - `PhoneModelVisual.tsx`: Renders `imageUrl` (`referrerPolicy="no-referrer"`, `mix-blend-multiply`) and automatically falls back to `<PhoneModelPlaceholder />` if `imageUrl` is `null` or fails.
-- **`app/phones/[brand]/[model]/` & `details/`**: Variant valuation + 4-question condition diagnostic + `POST /api/quotes` persistence.
+- **`app/phones/[brand]/[model]/` & `details/`**: Variant valuation + 4-question condition diagnostic (`conditionConfig.ts`, `ConditionWidgets.tsx`) + `POST /api/quotes` persistence.
 - **`app/quotes/`**: **My Quotes** page loading saved valuations via `GET /api/quotes`.
 
 ---
@@ -54,4 +55,4 @@ npx wrangler login
 npm run deploy
 ```
 
-> **Note on `.workers.dev` URLs:** Cloudflare Workers always uses `<worker-name>.<account-subdomain>.workers.dev` (configured via `name` in `wrangler.jsonc` and your account's Subdomain under **Workers & Pages → Account details**).
+> **Live Production URL & `.workers.dev` Note:** Deployed at `https://app.tryresell.workers.dev`. Cloudflare Workers always uses `<worker-name>.<account-subdomain>.workers.dev` (configured via `name` in `wrangler.jsonc` and your account's Subdomain under **Workers & Pages → Account details**). Static brand/hero artwork in `public/images/` is WebP-compressed (`hero-image.webp`, `man.webp`) for fast edge delivery.

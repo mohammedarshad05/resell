@@ -6,7 +6,7 @@ Full-stack smartphone resale valuation platform built with **Next.js 16 (Cloudfl
 
 ## Live Architecture
 
-- **Frontend:** `resell-ui/` — Next.js 16, TypeScript, Tailwind CSS, Motion (`@opennextjs/cloudflare`)
+- **Frontend:** `resell-ui/` — Next.js 16, TypeScript, Tailwind CSS, Motion (`@opennextjs/cloudflare` — live at `https://app.tryresell.workers.dev`)
 - **Backend API:** `resell-api/` — PHP 8.5, Symfony 8.1, Doctrine ORM/DBAL, Nelmio CORS (`https://resell-api-2gmd.onrender.com`)
 - **Database:** Neon Serverless PostgreSQL (`36` brands, `33,688` models, `100,000` variants)
 

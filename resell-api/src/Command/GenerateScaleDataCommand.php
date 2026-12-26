@@ -24,7 +24,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * - Uses multi-row parameterized `INSERT INTO ... VALUES (...), (...) ON CONFLICT DO NOTHING`
  *   in 1,000-row chunks inside a single transaction so remote Neon inserts finish in seconds.
  * - Populates `image_url` on every `phone_model` using verified DummyJSON CDN thumbnails and
- *   local `/images/iphone2.png` assets, so all scaled child variants inherit working images.
+ *   GSMArena model-matched image URLs, so all scaled child variants inherit working images.
  */
 #[AsCommand(
     name: 'app:generate-scale-data',
