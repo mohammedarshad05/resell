@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { loginWithPhone } from "@/lib/api";
+import BrandMark from "./BrandMark";
 
 interface AuthModalProps {
   open: boolean;
@@ -148,11 +149,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
               <div className="relative z-10">
                 {/* Resell Logo */}
                 <div className="inline-flex items-center gap-2 text-[19px] font-bold tracking-tight text-[#102820]">
-                  <span className="relative flex h-5 w-5 items-center justify-center">
-                    <span className="absolute left-0 top-1 h-3 w-3 rounded-[3px] bg-[#148c58]" />
-                    <span className="absolute bottom-0 right-0 h-3 w-3 rounded-[3px] bg-[#8ddbb2]" />
-                  </span>
-                  <span>resell</span>
+                  <BrandMark />
                 </div>
 
                 {/* Headline with Hero typography & animated underline */}
@@ -194,7 +191,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
               <div className="relative z-10 mt-6 hidden items-end justify-center md:flex">
                 <div className="relative w-full max-w-[260px]">
                   <Image
-                    src="/images/hero-image.png"
+                    src="/images/hero-image.webp"
                     alt="Smartphone valuation preview"
                     width={888}
                     height={599}

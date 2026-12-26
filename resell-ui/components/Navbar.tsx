@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { clearAuthPhone, saveAuthPhone, useAuthPhone } from "@/lib/auth";
 import AuthModal from "./AuthModal";
+import BrandMark from "./BrandMark";
 
 export default function Navbar() {
   const authPhone = useAuthPhone();
@@ -24,11 +25,7 @@ export default function Navbar() {
               aria-label="Resell home"
               className="flex items-center gap-2 text-[19px] font-bold tracking-tight text-[#102820]"
             >
-              <span className="relative flex h-5 w-5 items-center justify-center">
-                <span className="absolute left-0 top-1 h-3 w-3 rounded-[3px] bg-[#148c58]" />
-                <span className="absolute bottom-0 right-0 h-3 w-3 rounded-[3px] bg-[#8ddbb2]" />
-              </span>
-              resell
+              <BrandMark />
             </Link>
 
             <nav
