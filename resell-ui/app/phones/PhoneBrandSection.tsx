@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import Breadcrumb from "@/components/Breadcrumb";
+import StepProgress from "@/components/StepProgress";
 import type { ApiBrandSummary } from "@/lib/api";
 import { PHONE_BRANDS, type PhoneBrand } from "./brands";
 import { initPhoneSignalAnimation } from "./script";
@@ -138,35 +139,10 @@ export default function PhoneBrandSection({
           {/* Left Column: Breadcrumb, Heading, Search & Brand Grid */}
           <div className="relative z-10 pb-2 lg:pb-8">
             {/* Breadcrumb */}
-            <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-xs text-[#425b50]">
-              <Link
-                href="/"
-                className="inline-flex items-center gap-1.5 font-medium text-[#148c58] transition-colors hover:text-[#004832]"
-              >
-                <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5">
-                  <path d="M10.7 2.3a1 1 0 0 0-1.4 0l-7 7a1 1 0 0 0 1.4 1.4L4 10.4V17a1 1 0 0 0 1 1h3.5a.5.5 0 0 0 .5-.5V14a1 1 0 0 1 1-1h0a1 1 0 0 1 1 1v3.5a.5.5 0 0 0 .5.5H15a1 1 0 0 0 1-1v-6.6l.3.3a1 1 0 0 0 1.4-1.4l-7-7Z" />
-                </svg>
-                <span>Home</span>
-              </Link>
-              <span aria-hidden="true" className="text-[#8ba094]">›</span>
-              <span className="font-medium text-[#2c4338]">Phones</span>
-            </nav>
+            <Breadcrumb items={[{ label: "Phones" }]} />
 
             {/* Step Badge + Progress Bar */}
-            <div className="mb-4 flex flex-wrap items-center gap-3.5">
-              <span className="inline-flex items-center rounded-full bg-[#c9f0d9] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#075c3a]">
-                Step 1 of 4 — Select Brand
-              </span>
-              <div
-                aria-label="Step 1 of 4"
-                className="flex items-center gap-1.5"
-              >
-                <span className="h-1 w-10 rounded-full bg-[#148c58] sm:w-12" />
-                <span className="h-1 w-10 rounded-full bg-[#dce6df] sm:w-12" />
-                <span className="h-1 w-10 rounded-full bg-[#dce6df] sm:w-12" />
-                <span className="h-1 w-10 rounded-full bg-[#dce6df] sm:w-12" />
-              </div>
-            </div>
+            <StepProgress step={1} label="Step 1 of 4 — Select Brand" />
 
             {/* Heading */}
             <h1 className="text-[clamp(2rem,3.6vw,3.1rem)] font-bold leading-[1.06] tracking-[-0.045em] text-[#102820]">
@@ -324,7 +300,7 @@ export default function PhoneBrandSection({
               />
 
               <Image
-                src="/images/man.png"
+                src="/images/man.webp"
                 alt="Person checking their phone's resale value"
                 width={833}
                 height={1452}
